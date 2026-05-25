@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ideanotcheap — Tao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0c0d0b;
+    --bg-elev: #131411;
+    --fg: #d8d4ca;
+    --fg-strong: #f1ede2;
+    --dim: #6a665c;
+    --dim-2: #45433d;
+    --line: #1f1f1c;
+    --accent: oklch(0.78 0.14 75);   /* warm amber */
+    --accent-dim: oklch(0.55 0.10 75);
+    --teal: oklch(0.74 0.10 175);
+    --rose: oklch(0.70 0.13 25);
+    --selection: oklch(0.40 0.12 75 / 0.4);
+    --grid: rgba(255,255,255,0.025);
+  }
+  html[data-theme="light"] {
+    --bg: #ece8de;
+    --bg-elev: #e3dfd3;
+    --fg: #2a2823;
+    --fg-strong: #0e0d0a;
+    --dim: #7b766a;
+    --dim-2: #b9b3a4;
+    --line: #d6d0c1;
+    --accent: oklch(0.55 0.16 55);
+    --accent-dim: oklch(0.65 0.10 55);
+    --teal: oklch(0.50 0.10 195);
+    --rose: oklch(0.55 0.15 25);
+    --selection: oklch(0.78 0.12 75 / 0.5);
+    --grid: rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    cursor: none;
+    transition: background 0.25s ease, color 0.25s ease;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+  ::selection { background: var(--selection); color: var(--fg-strong); }
+
+  a { color: var(--fg); text-decoration: none; border-bottom: 1px dashed var(--dim-2); }
+  a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--dim-2); border-radius: 0; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+  /* ---- Layout ---- */
+  .app {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 880px) {
+    .app { grid-template-columns: 1fr; }
+    .panel { position: relative !important; height: auto !important; border-right: none !important; border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---- Identity panel ---- */
+  .panel {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid var(--line);
+    padding: 28px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    z-index: 2;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .brand .dot { color: var(--accent); }
+  .theme-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 11px;
+    padding: 5px 9px;
+    cursor: none;
+    letter-spacing: 0.08em;
+    transition: all 0.15s ease;
+  }
+  .theme-btn:hover { color: var(--fg-strong); border-color: var(--dim); }
+
+  .ascii {
+    margin-top: 36px;
+    color: var(--accent);
+    font-size: 9.5px;
+    line-height: 1.1;
+    white-space: pre;
+    letter-spacing: 0;
+    user-select: none;
+  }
+  .name {
+    margin-top: 22px;
+    font-size: 44px;
+    line-height: 0.95;
+    font-weight: 500;
+    color: var(--fg-strong);
+    letter-spacing: -0.02em;
+  }
+  .name .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.8em;
+    background: var(--accent);
+    margin-left: 4px;
+    vertical-align: -2px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tagline {
+    margin-top: 14px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--fg);
+    max-width: 28ch;
+  }
+  .tagline em { color: var(--accent); font-style: italic; }
+
+  .meta {
+    margin-top: 24px;
+    border-top: 1px dashed var(--dim-2);
+    padding-top: 16px;
+    font-size: 12px;
+  }
+  .meta-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 12px;
+    padding: 4px 0;
+    color: var(--fg);
+  }
+  .meta-row .k { color: var(--dim); }
+  .meta-row .v { color: var(--fg); }
+  .meta-row .v .ok { color: var(--accent); }
+  .meta-row .v .pulse {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); margin-right: 6px; vertical-align: 1px;
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 60%, transparent); }
+    70% { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  .pets {
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    font-size: 11.5px;
+    color: var(--fg);
+  }
+  .pets-title { color: var(--dim); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+  .pets-row { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+  .pets-row .sigil {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border: 1px solid var(--dim-2);
+    color: var(--accent); font-size: 11px;
+  }
+
+  .nav {
+    margin-top: auto;
+    padding-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 18px;
+    font-size: 12px;
+  }
+  .nav a {
+    border: none;
+    color: var(--dim);
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav a:before { content: "/"; color: var(--dim-2); }
+  .nav a:hover { color: var(--accent); }
+
+  .panel-foot {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--dim-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--dim);
+    letter-spacing: 0.06em;
+  }
+
+  /* ---- Content stream ---- */
+  .stream {
+    padding: 64px 56px 120px;
+    max-width: 880px;
+  }
+  @media (max-width: 880px) { .stream { padding: 40px 24px 80px; } }
+
+  .section { margin-bottom: 72px; scroll-margin-top: 30px; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+  }
+  .prompt { color: var(--accent); font-weight: 500; }
+  .cmd { color: var(--fg-strong); font-weight: 500; }
+  .flag { color: var(--teal); }
+  .arg { color: var(--fg); }
+  .comment { color: var(--dim); }
+  .section-meta { margin-left: auto; color: var(--dim); font-size: 11px; }
+
+  /* NOW block */
+  .now {
+    border-left: 2px solid var(--accent);
+    padding: 4px 0 4px 18px;
+    margin-bottom: 16px;
+  }
+  .now .label { color: var(--dim); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .now .line { padding: 4px 0; }
+  .now .line .marker { color: var(--accent); margin-right: 10px; }
+
+  /* Projects table */
+  .ls {
+    font-size: 12.5px;
+    color: var(--fg);
+  }
+  .ls-header, .ls-row {
+    display: grid;
+    grid-template-columns: 80px 1.6fr 1fr 90px 60px;
+    gap: 12px;
+    padding: 6px 0;
+    align-items: center;
+  }
+  .ls-header {
+    color: var(--dim);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px dashed var(--dim-2);
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+  }
+  .ls-row {
+    border-bottom: 1px dotted var(--line);
+    cursor: none;
+    position: relative;
+    transition: background 0.12s ease;
+  }
+  .ls-row:hover { background: var(--bg-elev); }
+  .ls-row:hover .name-cell { color: var(--accent); }
+  .ls-row .perms { color: var(--dim); font-size: 11px; }
+  .ls-row .name-cell { color: var(--fg-strong); font-weight: 500; }
+  .ls-row .desc { color: var(--dim); font-size: 11.5px; }
+  .ls-row .size { color: var(--dim); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+  .ls-row .tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--dim-2);
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ls-row .tag.live { color: var(--accent); border-color: var(--accent-dim); }
+  .ls-row .tag.wip  { color: var(--teal);   border-color: var(--teal); }
+  .ls-row .tag.archive { color: var(--dim); }
+
+  /* Writing */
+  .writing {
+    display: grid; gap: 2px;
+  }
+  .post {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 18px;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--line);
+    align-items: baseline;
+  }
+  .post .date { color: var(--dim); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .post .title-line { color: var(--fg-strong); font-size: 13.5px; }
+  .post .title-line:hover { color: var(--accent); cursor: none; }
+  .post .title-line .sub { color: var(--dim); font-weight: 400; margin-left: 6px; }
+  .post .read { color: var(--dim); font-size: 11px; }
+
+  /* Notes — quick ideas */
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 720px) { .notes { grid-template-columns: 1fr; } }
+  .note {
+    background: var(--bg);
+    padding: 14px 16px;
+    position: relative;
+  }
+  .note .hash { color: var(--accent); font-size: 11px; }
+  .note .body { color: var(--fg); font-size: 12.5px; margin-top: 6px; }
+  .note .body em { color: var(--accent); font-style: normal; }
+  .note .stamp { color: var(--dim); font-size: 10px; margin-top: 8px; letter-spacing: 0.06em; }
+
+  /* Reading */
+  .reading { display: grid; gap: 4px; }
+  .book {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dotted var(--line);
+    font-size: 12.5px;
+    align-items: baseline;
+  }
+  .book .box {
+    display: inline-block; width: 14px; height: 14px;
+    border: 1px solid var(--dim);
+    position: relative;
+  }
+  .book .box.done { background: var(--accent); border-color: var(--accent); }
+  .book .box.done::after {
+    content: "×"; color: var(--bg); position: absolute;
+    inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1;
+  }
+  .book .box.now {
+    background:
+      repeating-linear-gradient(
+        45deg,
+        var(--accent),
+        var(--accent) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+    border-color: var(--accent);
+  }
+  .book .title { color: var(--fg-strong); }
+  .book .author { color: var(--dim); margin-left: 6px; }
+  .book .pct { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  /* Whoami */
+  .whoami {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .whoami { grid-template-columns: 1fr; } }
+  .bio p { margin: 0 0 12px; color: var(--fg); font-size: 13px; }
+  .bio p em { color: var(--accent); font-style: normal; }
+  .bio .serif {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--fg-strong);
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+  .stack { font-size: 11.5px; }
+  .stack-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 5px 0; border-bottom: 1px dotted var(--line); }
+  .stack-row .k { color: var(--dim); }
+  .stack-row .v { color: var(--fg); }
+  .chip {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-size: 10.5px;
+    margin: 2px 4px 2px 0;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Contact */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 600px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-cell {
+    background: var(--bg);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .contact-cell:hover { background: var(--bg-elev); }
+  .contact-cell .k { color: var(--dim); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .contact-cell .v { color: var(--fg-strong); font-size: 13px; }
+  .contact-cell .arrow { color: var(--dim); transition: transform 0.15s ease, color 0.15s ease; }
+  .contact-cell:hover .arrow { color: var(--accent); transform: translateX(3px); }
+
+  /* Footer */
+  .foot {
+    margin-top: 60px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--dim-2);
+    display: flex;
+    justify-content: space-between;
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .foot .signature em { color: var(--accent); font-style: normal; }
+  .foot .icp { color: var(--dim); border-bottom: none; letter-spacing: 0.04em; }
+  .foot .icp:hover { color: var(--accent); }
+
+  /* Cursor effects */
+  .cursor-block, .cursor-ring {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: difference;
+  }
+  .cursor-block {
+    width: 10px; height: 16px;
+    background: #ddd;
+    transform: translate(-50%, -50%);
+    transition: transform 0.06s linear, width 0.15s ease, height 0.15s ease;
+  }
+  .cursor-block.hover { width: 18px; height: 18px; background: var(--accent); mix-blend-mode: normal; }
+  .cursor-ring {
+    width: 28px; height: 28px;
+    border: 1px solid var(--dim);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.22s cubic-bezier(.2,.7,.2,1), width 0.18s ease, height 0.18s ease, border-color 0.15s ease;
+    mix-blend-mode: normal;
+  }
+  .cursor-ring.hover { width: 44px; height: 44px; border-color: var(--accent); }
+
+  /* Top sticky status bar (terminal vibe) */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 22px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center;
+    padding: 0 14px;
+    font-size: 10.5px;
+    color: var(--dim);
+    letter-spacing: 0.06em;
+    z-index: 50;
+    gap: 18px;
+  }
+  .topbar .lights { display: flex; gap: 6px; }
+  .topbar .light { width: 9px; height: 9px; border: 1px solid var(--dim-2); border-radius: 50%; }
+  .topbar .light.r { background: oklch(0.65 0.12 25); border-color: transparent; }
+  .topbar .light.y { background: oklch(0.78 0.12 85); border-color: transparent; }
+  .topbar .light.g { background: oklch(0.72 0.12 150); border-color: transparent; }
+  .topbar .path { color: var(--fg); }
+  .topbar .path .accent { color: var(--accent); }
+  .topbar .right { margin-left: auto; display: flex; gap: 18px; }
+  .topbar .right span b { color: var(--fg); font-weight: 500; }
+
+  .app { padding-top: 22px; }
+  .panel { top: 22px; height: calc(100vh - 22px); }
+</style>
+</head>
+<body>
+  <div class="cursor-ring" id="curRing"></div>
+  <div class="cursor-block" id="curBlock"></div>
+
+  <div class="topbar">
+    <div class="lights"><span class="light r"></span><span class="light y"></span><span class="light g"></span></div>
+    <div class="path">tao@ideanotcheap <span class="accent">~</span> $ <span id="topcmd"></span></div>
+    <div class="right">
+      <span>uptime <b id="up">—</b></span>
+      <span>net <b style="color:var(--accent)">●</b> online</span>
+      <span id="clock">—</span>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- LEFT: Identity panel -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="brand">idea<span class="dot">.</span>not<span class="dot">.</span>cheap</div>
+        <button class="theme-btn" id="themeBtn" data-hover>[ dark ]</button>
+      </div>
+
+<pre class="ascii">  ████████╗ █████╗  ██████╗
+  ╚══██╔══╝██╔══██╗██╔═══██╗
+     ██║   ███████║██║   ██║
+     ██║   ██╔══██║██║   ██║
+     ██║   ██║  ██║╚██████╔╝
+     ╚═╝   ╚═╝  ╚═╝ ╚═════╝</pre>
+
+      <div class="name">Tao<span class="cursor"></span></div>
+      <div class="tagline">Ideas aren't cheap. They cost <em>attention</em>, <em>time</em>, and the courage to be wrong in public.</div>
+
+      <div class="meta">
+        <div class="meta-row"><span class="k">role</span><span class="v">data scientist</span></div>
+        <div class="meta-row"><span class="k">working_on</span><span class="v"><span class="pulse"></span>signal &amp; noise</span></div>
+        <div class="meta-row"><span class="k">domains</span><span class="v">reading · trading · ml</span></div>
+        <div class="meta-row"><span class="k">status</span><span class="v"><span class="ok">open</span> to interesting problems</span></div>
+        <div class="meta-row"><span class="k">timezone</span><span class="v">UTC+8 · local <span id="localClock">—</span></span></div>
+      </div>
+
+      <div class="pets">
+        <div class="pets-title">// resident agents</div>
+        <div class="pets-row"><span class="sigil">柴</span><span>Shiba — chief skeptic, refuses bad ideas</span></div>
+        <div class="pets-row"><span class="sigil">猫</span><span>Cat — head of QA, sits on keyboard</span></div>
+      </div>
+
+      <nav class="nav">
+        <a href="#now" data-hover>now</a>
+        <a href="#projects" data-hover>projects</a>
+        <a href="#writing" data-hover>writing</a>
+        <a href="#notes" data-hover>notes</a>
+        <a href="#reading" data-hover>reading</a>
+        <a href="#whoami" data-hover>whoami</a>
+        <a href="#contact" data-hover>contact</a>
+        <a href="#" id="rssLink" data-hover>rss</a>
+      </nav>
+
+      <div class="panel-foot">
+        <span>v2026.05 · build #1043</span>
+        <span>↑ press <b style="color:var(--fg)">/</b> to focus</span>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Content stream -->
+    <main class="stream">
+
+      <!-- NOW -->
+      <section class="section" id="now" data-screen-label="01 Now">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">cat</span> <span class="arg">~/now.md</span>  <span class="comment"># what's loaded into memory</span></span>
+          <span class="section-meta">updated 3d ago</span>
+        </div>
+        <div class="now">
+          <div class="label">// week of may 25 — jun 1, 2026</div>
+          <div class="line"><span class="marker">›</span>Re-reading <em style="color:var(--accent);font-style:normal">"Thinking in Bets"</em> alongside building a small bankroll-sizing notebook.</div>
+          <div class="line"><span class="marker">›</span>Training a sparse autoencoder on intraday order-book imbalance; first results are <span style="color:var(--teal)">interesting</span>.</div>
+          <div class="line"><span class="marker">›</span>Slow project: a personal "research OS" — capture, link, distill. Mostly markdown + scripts.</div>
+          <div class="line"><span class="marker">›</span>Walking the shiba twice a day. The cat is unimpressed.</div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="section" id="projects" data-screen-label="02 Projects">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">ls</span> <span class="flag">-lah</span> <span class="arg">~/projects/</span></span>
+          <span class="section-meta">8 items · sorted by recency</span>
+        </div>
+        <div class="ls">
+          <div class="ls-header">
+            <div>permissions</div>
+            <div>name</div>
+            <div>brief</div>
+            <div>updated</div>
+            <div>status</div>
+          </div>
+
+          <div class="ls-row" data-hover>
+            <div class="perms">drwxr-xr-x</div>
+            <div class="name-cell">orderbook-sae/</div>
+            <div class="desc">Sparse autoencoders on L2 book features. Toy → live.</div>
+            <div class="size">2d</div>
+            <div><span class="tag wip">wip</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">drwxr-xr-x</div>
+            <div class="name-cell">research-os/</div>
+            <div class="desc">A reading + note + spaced-recall pipeline. Markdown all the way down.</div>
+            <div class="size">1w</div>
+            <div><span class="tag live">live</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">-rw-r--r--</div>
+            <div class="name-cell">bet-sizing.ipynb</div>
+            <div class="desc">Kelly with uncertainty: small notebook, big consequences.</div>
+            <div class="size">3w</div>
+            <div><span class="tag live">live</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">drwxr-xr-x</div>
+            <div class="name-cell">shiba-tracker/</div>
+            <div class="desc">A weekend project that started as a joke. Pose-estimation + walk routes.</div>
+            <div class="size">1mo</div>
+            <div><span class="tag wip">wip</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">drwxr-xr-x</div>
+            <div class="name-cell">factor-zoo/</div>
+            <div class="desc">A small, honest survey of factor decay in mid-cap equities.</div>
+            <div class="size">2mo</div>
+            <div><span class="tag live">live</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">-rw-r--r--</div>
+            <div class="name-cell">retrieval-lab/</div>
+            <div class="desc">BM25 vs dense vs hybrid on my own reading corpus. Hybrid wins, barely.</div>
+            <div class="size">4mo</div>
+            <div><span class="tag live">live</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">drwxr-xr-x</div>
+            <div class="name-cell">slowread/</div>
+            <div class="desc">A CLI that paces ebooks to a steady WPM. For people who skim too much.</div>
+            <div class="size">6mo</div>
+            <div><span class="tag live">live</span></div>
+          </div>
+          <div class="ls-row" data-hover>
+            <div class="perms">-r--r--r--</div>
+            <div class="name-cell">microcap-mean-rev/</div>
+            <div class="desc">First serious strategy. Worked. Then didn't. Lessons preserved.</div>
+            <div class="size">1y</div>
+            <div><span class="tag archive">archive</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WRITING -->
+      <section class="section" id="writing" data-screen-label="03 Writing">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">cat</span> <span class="arg">~/writing/index.md</span></span>
+          <span class="section-meta">essays · ~monthly</span>
+        </div>
+        <div class="writing">
+          <div class="post" data-hover>
+            <div class="date">2026·05·18</div>
+            <div class="title-line">The Cheapest Idea I Ever Had Cost Me a Year<span class="sub">— on premature optimization of beliefs</span></div>
+            <div class="read">12 min</div>
+          </div>
+          <div class="post" data-hover>
+            <div class="date">2026·04·02</div>
+            <div class="title-line">Reading as Compression<span class="sub">— notes on what survives a year of forgetting</span></div>
+            <div class="read">8 min</div>
+          </div>
+          <div class="post" data-hover>
+            <div class="date">2026·02·14</div>
+            <div class="title-line">A Boring Defense of Boring Models<span class="sub">— why I keep reaching for logistic regression</span></div>
+            <div class="read">6 min</div>
+          </div>
+          <div class="post" data-hover>
+            <div class="date">2026·01·09</div>
+            <div class="title-line">Trading the Edges of My Own Attention<span class="sub">— a small, honest journal</span></div>
+            <div class="read">14 min</div>
+          </div>
+          <div class="post" data-hover>
+            <div class="date">2025·11·30</div>
+            <div class="title-line">Letters to a Junior Researcher<span class="sub">— five rules I keep breaking</span></div>
+            <div class="read">9 min</div>
+          </div>
+          <div class="post" data-hover>
+            <div class="date">2025·10·06</div>
+            <div class="title-line">On Keeping a Shiba and a Habit<span class="sub">— small loops, large effects</span></div>
+            <div class="read">4 min</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="section" id="notes" data-screen-label="04 Notes">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">tail</span> <span class="flag">-f</span> <span class="arg">~/notes/scratch.log</span></span>
+          <span class="section-meta">unfiltered · ideas in flight</span>
+        </div>
+        <div class="notes">
+          <div class="note">
+            <div class="hash">#0412</div>
+            <div class="body">A model that <em>refuses</em> to predict is more useful than one that always does. Abstention is information.</div>
+            <div class="stamp">2026·05·22 · trading</div>
+          </div>
+          <div class="note">
+            <div class="hash">#0411</div>
+            <div class="body">Reading speed is a vanity metric. Reading <em>residue</em> — what you can still cite a year later — is the real one.</div>
+            <div class="stamp">2026·05·19 · reading</div>
+          </div>
+          <div class="note">
+            <div class="hash">#0410</div>
+            <div class="body">The shiba's selective hearing is a great analogy for attention heads. He attends only to <em>treat</em> and <em>walk</em>.</div>
+            <div class="stamp">2026·05·15 · ml</div>
+          </div>
+          <div class="note">
+            <div class="hash">#0409</div>
+            <div class="body">"Idea not cheap" — because the cheap part is generation. The expensive part is <em>selection</em>, then <em>commitment</em>.</div>
+            <div class="stamp">2026·05·12 · meta</div>
+          </div>
+          <div class="note">
+            <div class="hash">#0408</div>
+            <div class="body">Most factor decay isn't from competition. It's from regime change you didn't notice because your backtest was too clean.</div>
+            <div class="stamp">2026·05·08 · trading</div>
+          </div>
+          <div class="note">
+            <div class="hash">#0407</div>
+            <div class="body">If you can't explain your model to the cat, the cat is right.</div>
+            <div class="stamp">2026·05·05 · life</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- READING -->
+      <section class="section" id="reading" data-screen-label="05 Reading">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">cat</span> <span class="arg">~/reading/2026.md</span>  <span class="comment"># in-progress, finished, queued</span></span>
+          <span class="section-meta">18 books ytd</span>
+        </div>
+        <div class="reading">
+          <div class="book" data-hover>
+            <span class="box now" title="reading"></span>
+            <span><span class="title">Thinking in Bets</span><span class="author">— Annie Duke</span></span>
+            <span class="pct">62%</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box now" title="reading"></span>
+            <span><span class="title">The Alignment Problem</span><span class="author">— Brian Christian</span></span>
+            <span class="pct">28%</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box done" title="finished"></span>
+            <span><span class="title">Trading and Exchanges</span><span class="author">— Larry Harris</span></span>
+            <span class="pct">done · ★★★★★</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box done" title="finished"></span>
+            <span><span class="title">How to Take Smart Notes</span><span class="author">— Sönke Ahrens</span></span>
+            <span class="pct">done · ★★★★</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box done" title="finished"></span>
+            <span><span class="title">Probabilistic Machine Learning</span><span class="author">— Kevin Murphy</span></span>
+            <span class="pct">done · ★★★★★</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box" title="queued"></span>
+            <span><span class="title">Advances in Financial Machine Learning</span><span class="author">— de Prado</span></span>
+            <span class="pct">queued</span>
+          </div>
+          <div class="book" data-hover>
+            <span class="box" title="queued"></span>
+            <span><span class="title">The Embedding Space</span><span class="author">— forthcoming</span></span>
+            <span class="pct">queued</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHOAMI -->
+      <section class="section" id="whoami" data-screen-label="06 About">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">whoami</span> <span class="flag">--verbose</span></span>
+          <span class="section-meta">bio · last edited 2026·05</span>
+        </div>
+        <div class="whoami">
+          <div class="bio">
+            <div class="serif">"Ideas are cheap; the expensive thing is to live one out loud, for years, in front of people."</div>
+            <p>I'm <em>Tao</em>, a data scientist who treats <em>reading</em>, <em>trading</em>, and <em>machine learning</em> as three views of the same problem: how to take a vague hunch and shape it into something the world will pay you to be right about.</p>
+            <p>I work mostly at the intersection of quantitative research and ML systems — sparse models, retrieval, decision-making under uncertainty — and write to keep myself honest about what I actually believe.</p>
+            <p>Outside of work: long walks with a stubborn shiba, a cat who supervises, and a slow stack of books I refuse to skim.</p>
+          </div>
+          <div class="stack">
+            <div class="stack-row"><span class="k">based in</span><span class="v">somewhere with good coffee, UTC+8</span></div>
+            <div class="stack-row"><span class="k">tools</span><span class="v">
+              <span class="chip">python</span><span class="chip">jax</span><span class="chip">duckdb</span><span class="chip">polars</span><span class="chip">obsidian</span><span class="chip">tmux</span><span class="chip">neovim</span><span class="chip">make</span>
+            </span></div>
+            <div class="stack-row"><span class="k">studying</span><span class="v">
+              <span class="chip">interpretability</span><span class="chip">market microstructure</span><span class="chip">bayesian dm</span>
+            </span></div>
+            <div class="stack-row"><span class="k">currently</span><span class="v">building a small, opinionated <em style="color:var(--accent);font-style:normal">research OS</em> for one user (me)</span></div>
+            <div class="stack-row"><span class="k">open to</span><span class="v">collaborations · paid research · long emails</span></div>
+            <div class="stack-row"><span class="k">never</span><span class="v">crypto pump groups, "10x" anything</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="section" id="contact" data-screen-label="07 Contact">
+        <div class="section-head">
+          <span class="prompt">$</span>
+          <span><span class="cmd">curl</span> <span class="flag">-X POST</span> <span class="arg">tao@ideanotcheap.com</span></span>
+          <span class="section-meta">say something interesting</span>
+        </div>
+        <div class="contact-grid">
+          <a class="contact-cell" href="mailto:tao@ideanotcheap.com" data-hover style="border:none">
+            <div><div class="k">email</div><div class="v">tao@ideanotcheap.com</div></div>
+            <div class="arrow">→</div>
+          </a>
+          <a class="contact-cell" href="#" data-hover style="border:none">
+            <div><div class="k">github</div><div class="v">@ideanotcheap</div></div>
+            <div class="arrow">→</div>
+          </a>
+          <a class="contact-cell" href="#" data-hover style="border:none">
+            <div><div class="k">x / twitter</div><div class="v">@ideanotcheap</div></div>
+            <div class="arrow">→</div>
+          </a>
+          <a class="contact-cell" href="#" data-hover style="border:none">
+            <div><div class="k">substack</div><div class="v">ideanotcheap.substack.com</div></div>
+            <div class="arrow">→</div>
+          </a>
+          <a class="contact-cell" href="#" data-hover style="border:none">
+            <div><div class="k">rss</div><div class="v">/feed.xml</div></div>
+            <div class="arrow">→</div>
+          </a>
+          <a class="contact-cell" href="#" data-hover style="border:none">
+            <div><div class="k">pgp</div><div class="v">0xA1B2 C3D4 E5F6 0742</div></div>
+            <div class="arrow">→</div>
+          </a>
+        </div>
+
+        <div class="foot">
+          <span class="signature">© 2026 · built slow, on purpose · <em>idea not cheap.</em></span>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp" data-hover>粤ICP备2026055269号-1</a>
+          <span>last deploy <span id="deploy">—</span></span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById('themeBtn');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('inc-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  const syncBtn = () => {
+    const t = root.getAttribute('data-theme') || 'dark';
+    themeBtn.textContent = t === 'light' ? '[ light ]' : '[ dark ]';
+  };
+  syncBtn();
+  themeBtn.addEventListener('click', () => {
+    const t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', t);
+    localStorage.setItem('inc-theme', t);
+    syncBtn();
+  });
+
+  // ---------- Cursor (block + ring) ----------
+  const block = document.getElementById('curBlock');
+  const ring = document.getElementById('curRing');
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let rx = mx, ry = my;
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    block.style.left = mx + 'px';
+    block.style.top = my + 'px';
+  });
+  function loop() {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.querySelectorAll('[data-hover], a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { block.classList.add('hover'); ring.classList.add('hover'); });
+    el.addEventListener('mouseleave', () => { block.classList.remove('hover'); ring.classList.remove('hover'); });
+  });
+
+  // hide cursor on touch
+  window.addEventListener('touchstart', () => {
+    block.style.display = 'none';
+    ring.style.display = 'none';
+    document.body.style.cursor = 'auto';
+  }, { once: true });
+
+  // ---------- Clocks / uptime ----------
+  const clock = document.getElementById('clock');
+  const localClock = document.getElementById('localClock');
+  const up = document.getElementById('up');
+  const t0 = Date.now();
+  function pad(n){return n<10?'0'+n:n;}
+  function tick() {
+    const d = new Date();
+    const hh = pad(d.getHours()), mm = pad(d.getMinutes()), ss = pad(d.getSeconds());
+    clock.textContent = hh+':'+mm+':'+ss;
+    localClock.textContent = hh+':'+mm;
+    const s = Math.floor((Date.now()-t0)/1000);
+    up.textContent = pad(Math.floor(s/3600))+':'+pad(Math.floor((s%3600)/60))+':'+pad(s%60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- Topbar reflects current section ----------
+  const topcmd = document.getElementById('topcmd');
+  const sections = [...document.querySelectorAll('.section')];
+  const cmds = {
+    now: 'cat now.md',
+    projects: 'ls -lah projects/',
+    writing: 'cat writing/index.md',
+    notes: 'tail -f notes/scratch.log',
+    reading: 'cat reading/2026.md',
+    whoami: 'whoami --verbose',
+    contact: 'curl -X POST contact'
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        const id = en.target.id;
+        if (cmds[id]) topcmd.textContent = cmds[id];
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+  sections.forEach(s => io.observe(s));
+
+  // ---------- "/" focus → scroll to nav ----------
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/') {
+      e.preventDefault();
+      document.querySelector('.nav a').focus();
+    }
+  });
+
+  // ---------- Deploy date ----------
+  document.getElementById('deploy').textContent = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
