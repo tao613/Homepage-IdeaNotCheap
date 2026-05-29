@@ -442,6 +442,23 @@
   .foot .signature em { color: var(--accent); font-style: normal; }
   .foot .icp { color: var(--dim); border-bottom: none; letter-spacing: 0.04em; }
   .foot .icp:hover { color: var(--accent); }
+  .foot-gongan {
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .foot-gongan a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dim);
+    border-bottom: none;
+  }
+  .foot-gongan a:hover { color: var(--accent); }
+  .foot-gongan img { width: 14px; height: 14px; display: block; }
 
   /* Cursor effects */
   .cursor-block, .cursor-ring {
@@ -921,6 +938,12 @@
           <span class="signature">© 2026 · built slow, on purpose · <em>idea not cheap.</em></span>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp" data-hover>粤ICP备2026055269号-1</a>
           <span>last deploy <span id="deploy">—</span></span>
+        </div>
+        <div class="foot-gongan">
+          <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44010402003714" rel="noreferrer" target="_blank" data-hover>
+            <img src="备案图标.png" alt="">
+            粤公网安备44010402003714号
+          </a>
         </div>
       </section>
 
